@@ -1,0 +1,109 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9cbf67c023b8b14b848a995a2e8b4b4, type: 3}
+  m_Name: Mud
+  m_EditorClassIdentifier: Rescatter.Editor::Rescatter.RescatterRecipe
+  BaseAlbedo: {fileID: 2800000, guid: f8b6c13121c5d724998c5b6a48726f4a, type: 3}
+  BaseNormal: {fileID: 2800000, guid: 6aecd9556f00c224e90c58904358c5a6, type: 3}
+  BaseMask: {fileID: 2800000, guid: 9dbd7898cdee4334780bd69e8389c065, type: 3}
+  BaseTile: 2
+  Spread: 0.45
+  Kinds:
+  - Name: Rocks
+    Colour: {r: 0.95, g: 0.85, b: 0.3, a: 1}
+    JoinCm: 0
+    Pieces:
+    - {x: 1505, y: 106}
+    - {x: 89, y: 284}
+    - {x: 243, y: 392}
+    - {x: 535, y: 424}
+    - {x: 21, y: 694}
+    - {x: 377, y: 705}
+  - Name: Chips
+    Colour: {r: 0.3, g: 0.9, b: 0.85, a: 1}
+    JoinCm: 0
+    Pieces:
+    - {x: 69, y: 167}
+    - {x: 1478, y: 332}
+    - {x: 1336, y: 377}
+    - {x: 1142, y: 463}
+    - {x: 1944, y: 475}
+    - {x: 51, y: 577}
+    - {x: 921, y: 611}
+    - {x: 1095, y: 815}
+    - {x: 937, y: 882}
+    - {x: 1451, y: 1254}
+    - {x: 359, y: 1478}
+    - {x: 1775, y: 1949}
+  - Name: Straw
+    Colour: {r: 0.95, g: 0.3, b: 0.45, a: 1}
+    JoinCm: 0
+    Pieces:
+    - {x: 1341, y: 297}
+    - {x: 1800, y: 665}
+    - {x: 224, y: 1217}
+    - {x: 20, y: 1402}
+    - {x: 865, y: 1462}
+    - {x: 1045, y: 1541}
+    - {x: 439, y: 1998}
+  Layers:
+  - Name: Rocks
+    Enabled: 1
+    Source: Rocks
+    Sprites: []
+    SplitIslands: 0
+    PerSquareMetre: 8
+    SizeCm: {x: 3, y: 6}
+    Scale: {x: 1, y: 1}
+    Rotation: {x: 0, y: 360}
+    SpacingCm: 10
+    Clustering: 0
+    ClusterSizeCm: 30
+    HeightCm: 2
+    Brightness: {x: 0.9, y: 1.1}
+    ContactShadow: 0.35
+  - Name: Chips
+    Enabled: 1
+    Source: Chips
+    Sprites: []
+    SplitIslands: 0
+    PerSquareMetre: 20
+    SizeCm: {x: 3, y: 6}
+    Scale: {x: 1, y: 1}
+    Rotation: {x: 0, y: 360}
+    SpacingCm: 0
+    Clustering: 0
+    ClusterSizeCm: 30
+    HeightCm: 1
+    Brightness: {x: 0.9, y: 1.1}
+    ContactShadow: 0.35
+  - Name: Straw
+    Enabled: 1
+    Source: Straw
+    Sprites: []
+    SplitIslands: 0
+    PerSquareMetre: 3
+    SizeCm: {x: 3, y: 6}
+    Scale: {x: 1, y: 1}
+    Rotation: {x: 0, y: 360}
+    SpacingCm: 0
+    Clustering: 0
+    ClusterSizeCm: 30
+    HeightCm: 0.5
+    Brightness: {x: 0.9, y: 1.1}
+    ContactShadow: 0.2
+  Tile: 2
+  PixelsPerMetre: 1024
+  HeightRangeCm: 6
+  Template: {fileID: 0}
+  Seed: 1
+  Layer: {fileID: 0}

@@ -1,0 +1,31 @@
+{
+    "name": "com.realdegrees.rescatter",
+    "version": "0.1.0",
+    "displayName": "Rescatter",
+    "description": "Splits a ground texture into the parts lying on it (stones, leaves, plants), groups them by shape on its own, and bakes a new tiling texture set with the parts scattered back over the clean ground at densities of your own. Editor only.",
+    "unity": "6000.3",
+    "keywords": [
+        "texture",
+        "terrain",
+        "decals",
+        "stylized",
+        "tool"
+    ],
+    "author": {
+        "name": "realdegrees",
+        "url": "https://github.com/realdegrees"
+    },
+    "license": "MIT",
+    "documentationUrl": "https://github.com/realdegrees/rescatter#readme",
+    "repository": {
+        "type": "git",
+        "url": "https://github.com/realdegrees/rescatter.git"
+    },
+    "samples": [
+        {
+            "displayName": "Demo",
+            "description": "Two generated grounds, a grass meadow with leaves, plants and pebbles and a cracked mud with rocks, chips and straw, each with a recipe already sorted into kinds that bakes it back with fewer leaves and more stones.",
+            "path": "Samples~/Demo"
+        }
+    ]
+}
