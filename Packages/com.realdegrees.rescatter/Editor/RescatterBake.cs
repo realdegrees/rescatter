@@ -168,8 +168,9 @@ namespace Rescatter
         var coverage = new float[n];
         float sizeSum = 0f;
         var placed = Place(set, recipe.Tile, rng);
-        foreach (var (px, py) in placed)
+        foreach (var spot in placed)
         {
+          var (px, py) = spot;
           var sprite = sprites[rng.Next(sprites.Count)];
           float cm = sprite.NativeCm > 0f
             ? sprite.NativeCm * Mathf.Lerp(set.Scale.x, set.Scale.y, (float)rng.NextDouble())
@@ -181,6 +182,15 @@ namespace Rescatter
           float units = set.HeightCm / Mathf.Max(recipe.HeightRangeCm, 0.01f);
           float heightScale = sprite.NativeCm > 0f ? 1f : units;
           float lift = sprite.NativeCm > 0f ? (sprite.Sunken ? -units : units) : 0f;
+          // Kept inside, the spot is mapped into the part of the tile its reach leaves clear of the edges, so the spread
+          // stays even; the reach is the half-diagonal of a part turned to any angle.
+          if (recipe.KeepInside)
+          {
+            float reach = cm / 100f * 0.71f;
+            if (2f * reach >= recipe.Tile) continue;
+            px = reach + px / recipe.Tile * (recipe.Tile - 2f * reach);
+            py = reach + py / recipe.Tile * (recipe.Tile - 2f * reach);
+          }
           sizeSum += cm;
           laid++;
           Stamp(sprite, px * ppm, py * ppm, cm / 100f * ppm, angle, bright, heightScale, lift, size,

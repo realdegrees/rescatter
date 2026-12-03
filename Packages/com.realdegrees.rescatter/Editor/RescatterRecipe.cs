@@ -81,6 +81,8 @@ namespace Rescatter
     [Range(0.2f, 0.8f), Tooltip("How different pieces in one group may be. Lower splits the pieces into more, tighter " +
                                 "groups; higher gathers them into fewer, looser ones.")]
     public float Spread = 0.45f;
+    // The cut of the source the kinds were last sorted on; a new cut sorts its pieces into the kinds again.
+    [SerializeField, HideInInspector] internal string SortedFor = "";
     public List<Kind> Kinds = new();
     public List<DecalLayer> Layers = new();
 
@@ -92,6 +94,9 @@ namespace Rescatter
     public float HeightRangeCm = 6f;
     [Tooltip("A terrain layer whose settings (remaps, normal scale, smoothness, metallic) the output layer copies.")]
     public TerrainLayer? Template;
+    [Tooltip("Keep every laid part whole inside the tile, clear of its edges. Off, a part laid at an edge wraps round to " +
+             "the opposite side. The tile repeats cleanly either way, but tile breakup cuts a wrapped part where its cells meet.")]
+    public bool KeepInside = true;
     public int Seed = 1;
     [Tooltip("The terrain layer the bake writes; made beside the recipe on the first bake.")]
     public TerrainLayer? Layer;

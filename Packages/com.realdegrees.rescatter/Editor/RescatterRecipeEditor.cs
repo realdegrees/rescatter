@@ -83,6 +83,7 @@ namespace Rescatter
       _root.TrackPropertyValue(serializedObject.FindProperty("PixelsPerMetre"), _ => UpdateOutputSize());
       _root.TrackPropertyValue(serializedObject.FindProperty("HeightRangeCm"), _ => SchedulePreview());
       _root.TrackPropertyValue(serializedObject.FindProperty("Seed"), _ => SchedulePreview());
+      _root.TrackPropertyValue(serializedObject.FindProperty("KeepInside"), _ => SchedulePreview());
 
       RebuildKinds();
       RebuildLayers();
@@ -297,6 +298,7 @@ namespace Rescatter
       body.Add(row);
       body.Add(Field(serializedObject.FindProperty("HeightRangeCm"), "Height range (cm)"));
       body.Add(Field(serializedObject.FindProperty("Template"), "Settings from"));
+      body.Add(Field(serializedObject.FindProperty("KeepInside"), "Keep parts inside the tile"));
       body.Add(Field(serializedObject.FindProperty("Seed"), "Seed"));
       var layer = Field(serializedObject.FindProperty("Layer"), "Terrain layer");
       layer.SetEnabled(false);

@@ -97,7 +97,7 @@ namespace Rescatter
   static class Pieces
   {
     // Raised whenever cutting or comparing changes, so pieces kept under Library are found again.
-    const int Version = 1;
+    const int Version = 3;
     const int Grid = 32, Words = Grid * Grid / 64;
     static readonly float[] Turns = { -12f, -6f, 0f, 6f, 12f };
     static readonly Dictionary<string, PieceMap> s_maps = new();
@@ -134,7 +134,10 @@ namespace Rescatter
       var classOf = ColourClasses(albedo, out int classes);
 
       progress?.Invoke("Cutting into pieces", 0.2f);
+      // A piece counts from half a square centimetre, or from a centimetre and a half long when it is thin (a straw, a
+      // twig, a blade), so specks of noise stay out and slender parts do not.
       int minPixels = Mathf.Max(80, Mathf.RoundToInt(0.5f * pxPerCm * pxPerCm));
+      int minLength = Mathf.RoundToInt(1.5f * pxPerCm);
       int maxPixels = n / 50;
       var label = new int[n];
       var pieces = new List<PieceMap.Piece>();
@@ -145,19 +148,21 @@ namespace Rescatter
       {
         var m = new bool[n];
         for (int i = 0; i < n; i++) m[i] = classOf[i] == c;
-        m = Open(m, w, h);
+        m = Open(m, w, h, stack, pixels);
         var seen = new bool[n];
         for (int start = 0; start < n; start++)
         {
           if (!m[start] || seen[start]) continue;
           pixels.Clear();
           Flood(start, m, seen, pixels, stack, w, h);
-          if (pixels.Count < minPixels || pixels.Count > maxPixels) continue;
+          if (pixels.Count > maxPixels || pixels.Count < 20) continue;
+          var bounds = Bounds(pixels, w, h);
+          if (pixels.Count < minPixels && Mathf.Max(bounds.width, bounds.height) < minLength) continue;
           float peak = 0f;
           if (mask != null) foreach (int i in pixels) peak = Mathf.Max(peak, mask[2][i]);
           pieces.Add(new PieceMap.Piece
           {
-            Bounds = Bounds(pixels, w, h), Pixels = pixels.Count, Class = c, Peak = peak,
+            Bounds = bounds, Pixels = pixels.Count, Class = c, Peak = peak,
             Anchor = new Vector2Int(pixels[0] % w, pixels[0] / w),
           });
           pixelLists.Add(pixels.ToArray());
@@ -181,6 +186,7 @@ namespace Rescatter
       }
 
       var map = new PieceMap(HashOf(recipe), w, h, label, pieces.ToArray(), merges.ToArray());
+      if (recipe.SortedFor != map.Hash) Resort(recipe, map);
       string key = Key(recipe);
       s_maps[key] = map;
       Save(key, map);
@@ -201,9 +207,36 @@ namespace Rescatter
       return kind;
     }
 
+    /// <summary>
+    /// Sorts a new cut of the source into the kinds: the pieces the kinds still reach keep their kind, and every other
+    /// piece joins the kind its shape group mostly holds. A group no kind holds most of stays unsorted.
+    /// </summary>
+    static void Resort(RescatterRecipe recipe, PieceMap map)
+    {
+      recipe.SortedFor = map.Hash;
+      EditorUtility.SetDirty(recipe);
+      if (recipe.Kinds.Count == 0) return;
+      var kindOf = KindsOf(recipe, map);
+      var (_, groups) = map.GroupsAt(recipe.Spread);
+      foreach (var group in groups)
+      {
+        var votes = new int[recipe.Kinds.Count];
+        int sorted = 0;
+        foreach (int p in group)
+          if (kindOf[p] >= 0) { votes[kindOf[p]]++; sorted++; }
+        if (sorted == 0) continue;
+        int best = 0;
+        for (int k = 1; k < votes.Length; k++) if (votes[k] > votes[best]) best = k;
+        if (votes[best] < 0.6f * sorted) continue;
+        foreach (int p in group)
+          if (kindOf[p] < 0) recipe.Kinds[best].Pieces.Add(map.Pieces[p].Anchor);
+      }
+    }
+
     /// <summary>Puts pieces into a kind (-1: none, so they stay in the ground).</summary>
     public static void Assign(RescatterRecipe recipe, PieceMap map, IReadOnlyCollection<int> pieces, int kind)
     {
+      recipe.SortedFor = map.Hash;
       var set = new HashSet<int>(pieces);
       foreach (var k in recipe.Kinds) k.Pieces.RemoveAll(at => set.Contains(map.PieceAt(at.x, at.y)));
       if (kind < 0 || kind >= recipe.Kinds.Count) return;
@@ -583,8 +616,10 @@ namespace Rescatter
       }
     }
 
-    // Single-pixel bridges cut: shrink by a pixel and grow back within the mask.
-    static bool[] Open(bool[] m, int w, int h)
+    // Single-pixel bridges cut: shrink by a pixel and grow back within the mask. A shape thin all along its length (a
+    // straw, a twig, a blade) would vanish entirely that way, so any connected shape the shrinking leaves nothing of is
+    // kept whole.
+    static bool[] Open(bool[] m, int w, int h, Stack<int> stack, List<int> pixels)
     {
       var shrunk = new bool[m.Length];
       for (int y = 0; y < h; y++)
@@ -595,6 +630,17 @@ namespace Rescatter
       }
       var grown = Dilate(shrunk, w, h);
       for (int i = 0; i < m.Length; i++) grown[i] &= m[i];
+      var seen = new bool[m.Length];
+      for (int start = 0; start < m.Length; start++)
+      {
+        if (!m[start] || seen[start]) continue;
+        pixels.Clear();
+        Flood(start, m, seen, pixels, stack, w, h);
+        bool survives = false;
+        foreach (int i in pixels)
+          if (grown[i]) { survives = true; break; }
+        if (!survives) foreach (int i in pixels) grown[i] = true;
+      }
       return grown;
     }
 
