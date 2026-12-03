@@ -5,12 +5,12 @@ Rescatter takes a ground texture apart and puts it back together your way. It fi
 clean ground at the density, size and spread you choose. The result is baked into a tiling texture set and a terrain
 layer.
 
+![Tuning a recipe: leaf density, pebble size and plant clustering, with the preview following each change](docs/images/rescatter.gif)
+
 | Source | Rescattered |
 |---|---|
 | ![A meadow with leaves, plants and pebbles](docs/images/meadow_before.png) | ![The same meadow with fewer leaves and more pebbles](docs/images/meadow_after.png) |
 | ![A cracked mud with rocks, chips and straw](docs/images/mud_before.png) | ![The same mud with more and larger rocks](docs/images/mud_after.png) |
-
-![The recipe inspector: the source with its pieces marked by kind, and the groups found](docs/images/inspector_pieces.png)
 
 ## Contents
 
@@ -74,6 +74,8 @@ is slender; regions larger than a fiftieth of the source are ground.
 and turned, and by size. One tree of groups is built per colour class, so every group spread is a cut of the same tree.
 
 The result is kept under `Library/Rescatter` until the source changes; a banner says when it has.
+
+![The pieces view: every piece in a kind marked in the kind's colour](docs/images/inspector_pieces.png)
 
 | Control | |
 |---|---|
