@@ -1,6 +1,6 @@
 {
     "name": "com.realdegrees.rescatter",
-    "version": "0.1.0",
+    "version": "0.1.1",
     "displayName": "Rescatter",
     "description": "Splits a ground texture into the parts lying on it (stones, leaves, plants), groups them by shape on its own, and bakes a new tiling texture set with the parts scattered back over the clean ground at densities of your own. Editor only.",
     "unity": "6000.3",

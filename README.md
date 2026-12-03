@@ -33,7 +33,7 @@ Everything is in the [package README](Packages/com.realdegrees.rescatter/README.
 Add to `Packages/manifest.json` (Unity 6000.3 or later):
 
 ```json
-"com.realdegrees.rescatter": "https://github.com/realdegrees/rescatter.git?path=Packages/com.realdegrees.rescatter#v0.1.0"
+"com.realdegrees.rescatter": "https://github.com/realdegrees/rescatter.git?path=Packages/com.realdegrees.rescatter#v0.1.1"
 ```
 
 Then import the **Demo** sample from the Package Manager and select *Meadow* or *Mud*.

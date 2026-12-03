@@ -64,10 +64,7 @@ namespace Rescatter
       var mask = recipe.BaseMask != null ? RescatterImage.Read(recipe.BaseMask, sw, sh) : Flat(sw, sh);
       var map = Pieces.Get(recipe, albedo, recipe.BaseMask != null ? mask : null);
       var parts = Lift(recipe, map, albedo, normal, mask);
-      var ground = new Color32[sw * sh];
-      for (int i = 0; i < ground.Length; i++)
-        ground[i] = new Color32((byte)(Mathf.Clamp01(albedo[0][i]) * 255f + 0.5f), (byte)(Mathf.Clamp01(albedo[1][i]) * 255f + 0.5f),
-          (byte)(Mathf.Clamp01(albedo[2][i]) * 255f + 0.5f), 255);
+      var ground = Shaded(albedo, normal, recipe.BaseMask != null ? mask : null);
       var prepared = new Prepared
       {
         Signature = SignatureOf(recipe), Albedo = albedo, Normal = normal, Mask = mask, Parts = parts, Ground = ground,
@@ -89,13 +86,27 @@ namespace Rescatter
     public static Color32[] Preview(RescatterRecipe recipe, int size)
     {
       var a = Assemble(recipe, Prepare(recipe), size);
-      var light = new Vector3(-0.45f, 0.45f, 0.77f).normalized;
       var pixels = new Color32[size * size];
       for (int i = 0; i < pixels.Length; i++)
-      {
-        float l = Mathf.Clamp(0.45f + 0.75f * Vector3.Dot(new Vector3(a.Nx[i], a.Ny[i], a.Nz[i]), light), 0.3f, 1.3f) * Mathf.Lerp(0.7f, 1f, a.Ao[i]);
-        pixels[i] = new Color(a.R[i] * l, a.G[i] * l, a.B[i] * l, 1f);
-      }
+        pixels[i] = Lit(a.R[i], a.G[i], a.B[i], new Vector3(a.Nx[i], a.Ny[i], a.Nz[i]), a.Ao[i]);
+      return pixels;
+    }
+
+    static readonly Vector3 s_light = new Vector3(-0.45f, 0.45f, 0.77f).normalized;
+
+    /// <summary>A colour lit the way every view of a recipe is: one light from the upper left, the occlusion darkening it.</summary>
+    public static Color32 Lit(float r, float g, float b, Vector3 normal, float occlusion)
+    {
+      float l = Mathf.Clamp(0.45f + 0.75f * Vector3.Dot(normal, s_light), 0.3f, 1.3f) * Mathf.Lerp(0.7f, 1f, occlusion);
+      return new Color(r * l, g * l, b * l, 1f);
+    }
+
+    /// <summary>A texture set lit like the preview; without a normal map it is lit flat, without a mask unoccluded.</summary>
+    public static Color32[] Shaded(RescatterImage albedo, RescatterImage? normal, RescatterImage? mask)
+    {
+      var pixels = new Color32[albedo.Width * albedo.Height];
+      for (int i = 0; i < pixels.Length; i++)
+        pixels[i] = Lit(albedo[0][i], albedo[1][i], albedo[2][i], normal != null ? normal.Normal(i) : Vector3.forward, mask != null ? mask[1][i] : 1f);
       return pixels;
     }
 

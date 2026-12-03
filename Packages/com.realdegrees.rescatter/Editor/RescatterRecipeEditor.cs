@@ -342,9 +342,10 @@ namespace Rescatter
         return;
       }
       var image = RescatterImage.Read(albedo);
-      _source = new Color32[image.Width * image.Height];
-      for (int i = 0; i < _source.Length; i++)
-        _source[i] = new Color32((byte)(image[0][i] * 255f + 0.5f), (byte)(image[1][i] * 255f + 0.5f), (byte)(image[2][i] * 255f + 0.5f), 255);
+      // Shown lit by its normal map, as the preview is, so its relief reads; pieces are still found on the albedo.
+      var normal = Recipe.BaseNormal != null ? RescatterImage.Read(Recipe.BaseNormal, image.Width, image.Height) : null;
+      var mask = Recipe.BaseMask != null ? RescatterImage.Read(Recipe.BaseMask, image.Width, image.Height) : null;
+      _source = RescatterBake.Shaded(image, normal, mask);
       _view.SetSource(_source, image.Width, image.Height);
       _map = Pieces.Cached(Recipe) ?? _map;
       // A recipe whose kinds already hold pieces (a sample, a recipe from another machine) finds them at once, so its

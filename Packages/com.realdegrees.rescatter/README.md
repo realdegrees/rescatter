@@ -25,7 +25,7 @@ a terrain layer. Editor only.
 Add to `Packages/manifest.json`:
 
 ```json
-"com.realdegrees.rescatter": "https://github.com/realdegrees/rescatter.git?path=Packages/com.realdegrees.rescatter#v0.1.0"
+"com.realdegrees.rescatter": "https://github.com/realdegrees/rescatter.git?path=Packages/com.realdegrees.rescatter#v0.1.1"
 ```
 
 ## The recipe
