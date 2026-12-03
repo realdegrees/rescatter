@@ -42,6 +42,7 @@ namespace Rescatter
     VisualElement _previews = null!;
     Label _outputSize = null!;
     Texture2D? _previewTexture;
+    Color32[] _previewPixels = Array.Empty<Color32>();
     IVisualElementScheduledItem? _previewJob;
 
     PieceMap? _map;
@@ -254,6 +255,32 @@ namespace Rescatter
       return body;
     }
 
+    // Four repeats are a texture twice the size tiled here, since an Image never repeats its texture.
+    void ShowPreview()
+    {
+      if (_preview == null || _previewPixels.Length == 0) return;
+      bool four = SessionState.GetBool("ts-preview-repeat", false);
+      int n = PreviewSize, size = four ? n * 2 : n;
+      if (_previewTexture == null || _previewTexture.width != size)
+      {
+        if (_previewTexture != null) DestroyImmediate(_previewTexture);
+        _previewTexture = new Texture2D(size, size, TextureFormat.RGBA32, false) { hideFlags = HideFlags.HideAndDontSave };
+      }
+      var pixels = _previewPixels;
+      if (four)
+      {
+        pixels = new Color32[size * size];
+        for (int y = 0; y < size; y++)
+        {
+          Array.Copy(_previewPixels, y % n * n, pixels, y * size, n);
+          Array.Copy(_previewPixels, y % n * n, pixels, y * size + n, n);
+        }
+      }
+      _previewTexture.SetPixels32(pixels);
+      _previewTexture.Apply(false);
+      _preview.image = _previewTexture;
+    }
+
     VisualElement PreviewBody()
     {
       var body = new VisualElement();
@@ -264,7 +291,7 @@ namespace Rescatter
       repeat.RegisterValueChangedCallback(e =>
       {
         SessionState.SetBool("ts-preview-repeat", e.newValue);
-        _preview.uv = e.newValue ? new Rect(0f, 0f, 2f, 2f) : new Rect(0f, 0f, 1f, 1f);
+        ShowPreview();
       });
       row.Add(repeat);
       _previewNote = new Label();
@@ -273,7 +300,6 @@ namespace Rescatter
       body.Add(row);
       _preview = new Image { scaleMode = ScaleMode.StretchToFill };
       _preview.AddToClassList("ts-preview-image");
-      _preview.uv = repeat.value ? new Rect(0f, 0f, 2f, 2f) : new Rect(0f, 0f, 1f, 1f);
       _preview.RegisterCallback<GeometryChangedEvent>(e =>
       {
         float w = e.newRect.width;
@@ -1040,15 +1066,8 @@ namespace Rescatter
         var watch = System.Diagnostics.Stopwatch.StartNew();
         bool preparing = RescatterBake.PreparedOf(Recipe) == null;
         if (preparing) EditorUtility.DisplayProgressBar("Rescatter", "Lifting the kinds out", 0.5f);
-        var pixels = RescatterBake.Preview(Recipe, PreviewSize);
-        if (_previewTexture == null)
-          _previewTexture = new Texture2D(PreviewSize, PreviewSize, TextureFormat.RGBA32, false)
-          {
-            hideFlags = HideFlags.HideAndDontSave, wrapMode = TextureWrapMode.Repeat,
-          };
-        _previewTexture.SetPixels32(pixels);
-        _previewTexture.Apply(false);
-        _preview.image = _previewTexture;
+        _previewPixels = RescatterBake.Preview(Recipe, PreviewSize);
+        ShowPreview();
         _previewNote.text = $"{watch.ElapsedMilliseconds} ms";
       }
       catch (Exception e)

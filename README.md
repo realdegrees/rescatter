@@ -39,7 +39,7 @@ layer.
 Add to `Packages/manifest.json`:
 
 ```json
-"com.realdegrees.rescatter": "https://github.com/realdegrees/rescatter.git?path=Packages/com.realdegrees.rescatter#v0.2.0"
+"com.realdegrees.rescatter": "https://github.com/realdegrees/rescatter.git?path=Packages/com.realdegrees.rescatter#v0.2.1"
 ```
 
 ## Quick start
